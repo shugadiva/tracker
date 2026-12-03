@@ -393,7 +393,7 @@ function refsHtml(list){
       <label>Ссылка<input name="url" type="url" placeholder="https://…" autocomplete="off"></label>
       <label>Название<input name="name" placeholder="Например, Korda" autocomplete="off"></label>
       <label>Зачем<input name="why" placeholder="Какой блок или приём с него берём" autocomplete="off"></label>
-      <label class="ref-tok" ${hasTok()?"hidden":""}>Токен GitHub, один раз для этого браузера. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать токен</a>: Fine-grained, репозиторий shugadiva/tracker, Contents: Read and write<input name="tok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="ref-tok" ${hasTok()?"hidden":""}><span>Токен GitHub, нужен один раз для этого браузера. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать токен</a>: тип Fine-grained, репозиторий shugadiva/tracker, право Contents: Read and write</span><input name="tok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
       <div class="ref-acts"><button class="primary" type="submit">Сохранить</button><button type="button" data-refcancel>Отмена</button></div>
       <p class="ref-msg" role="status"></p>
     </form></section>`;
