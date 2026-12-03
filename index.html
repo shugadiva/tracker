@@ -130,6 +130,11 @@ details.now[open] .shots{margin-top:12px}
 .src:hover{border-color:var(--focus)}
 .src b{color:var(--accent)}
 .src span{font-size:13px;color:var(--muted)}
+.refs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:22px;color:var(--muted)}
+.refs li::marker{color:var(--muted)}
+.refs a{color:var(--accent);font-weight:600;text-decoration:none}
+.refs a:hover{text-decoration:underline}
+.refs .host{color:var(--muted);font-size:13px;margin-left:6px}
 details.svc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
 details.svc summary{cursor:pointer;font-weight:700}
 .svc-body ul{margin:0;padding-left:18px;color:var(--soft)}
@@ -444,12 +449,13 @@ function renderProject(){
       ${(b.branches||[]).length?`<nav class="branch-nav">${b.branches.map((br,k)=>(br.screens||[]).length?`<a href="#${P.id}/${area.slug}/br-${k+1}">${esc(br.title)}: ${esc(br.role)}</a>`:"").join("")}</nav>`:""}`;
   }
   const sources=b&&(b.links||[]).length?`<section><p class="block-title">Где смотреть</p><div class="sources">${b.links.map(l=>`<a class="src" href="${esc(toFigma(l.url))}" target="_blank" rel="noopener"><b>${esc(l.label)}</b><span>${esc(l.why||"")}</span></a>`).join("")}</div></section>`:"";
+  const refs=b&&(b.refs||[]).length?`<section><p class="block-title">Рефы</p><ul class="refs">${b.refs.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a><span class="host">${esc(r.url.replace(/^https?:\/\//,"").replace(/\/$/,""))}</span>${r.why?` — ${esc(r.why)}`:""}</li>`).join("")}</ul></section>`:"";
   const scrTitle=k=>(((b||{}).screens||[]).find(s=>s.key===k)||{}).title||k;
   const wl=all.map(i=>({i,v:view(i)})).filter(x=>x.v.wait).sort((a,c)=>ord(a.i)-ord(c.i));
   const wait=`<section class="wait"><h2>Ждёт тебя ${wl.length?`<span class="count">${wl.length}</span>`:""}</h2>${wl.length?wl.map(({i,v})=>`<div class="wrow"><span class="wtag">${esc(tagOf(i))}</span><div class="wtext"><p>${esc(i.text)}</p><p class="why">${esc(scrTitle(screenOf(i)))} · ${esc(v.why)}${i.question?`: ${esc(i.question)}`:""}</p></div></div>`).join(""):`<p class="wait-empty">Сейчас от тебя ничего не нужно</p>`}</section>`;
   $("app").innerHTML=`<div class="top"><a class="brand" href="#">← Трекер · ${esc(P.title)}</a>${tabs}</div>
     <section class="intro">${intro}</section>
-    ${conv?conveyorHtml(conv)+sources:`${sources}${wait}<div style="display:flex;flex-direction:column;gap:64px">${screensHtml(b,all)}</div>`}
+    ${conv?conveyorHtml(conv)+sources+refs:`${sources}${refs}${wait}<div style="display:flex;flex-direction:column;gap:64px">${screensHtml(b,all)}</div>`}
     ${P.rules?`<details class="svc"><summary>Правила проекта</summary><div class="svc-body">${rulesHtml(P.rules)}</div></details>`:""}`;
 }
 function screensHtml(b,all){
