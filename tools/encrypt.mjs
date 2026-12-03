@@ -26,7 +26,6 @@ const walk = d => readdirSync(d).flatMap(f => statSync(join(d, f)).isDirectory()
 
 // Рефы Диана правит прямо на странице (кнопки в блоке «Рефы»), страница сама коммитит enc-файл проекта.
 // Поэтому перед шифрованием подтягиваем репозиторий и берём рефы из выложенной версии: на сайте они главнее, чем в src.
-// Добавить или удалить реф самому = кнопками на странице или правкой src ПОСЛЕ этого шага не получится, src перезапишется сайтом.
 try { execSync("git pull --ff-only -q", { cwd: root, stdio: "inherit" }); }
 catch { console.error("git pull не прошёл: сначала разберись с репозиторием, иначе можно стереть рефы с сайта"); process.exit(1); }
 function unseal(buf) {
@@ -34,7 +33,8 @@ function unseal(buf) {
   d.setAuthTag(buf.subarray(buf.length - 16));
   return Buffer.concat([d.update(buf.subarray(12, buf.length - 16)), d.final()]);
 }
-for (const f of walk(join(root, "src", "data")).filter(f => /\.json$/.test(f) && !/pay\.json$/.test(f))) {
+// REFS_LOCAL=1 — свои правки рефов в src главнее: рефы с сайта не забирать (сначала обычный запуск, потом правка src, потом этот)
+if (!process.env.REFS_LOCAL) for (const f of walk(join(root, "src", "data")).filter(f => /\.json$/.test(f) && !/pay\.json$/.test(f))) {
   const p = relative(join(root, "src"), f).split("\\").join("/"), ef = join(root, "enc", nameOf(p));
   if (!existsSync(ef)) continue;
   let site; try { site = JSON.parse(unseal(readFileSync(ef))); } catch { continue; }
