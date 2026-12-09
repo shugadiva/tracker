@@ -448,7 +448,7 @@ function checkRow(i){
       ${i.question?`<p class="qline">Вопрос: ${esc(i.question)}</p>`:""}
       ${i.note?`<p class="sub">${esc(i.note)}</p>`:""}
       ${i.plan?`<p class="sub">План: ${esc(i.plan)}${i.session?` · ведёт ${esc(i.session)}`:""}</p>`:""}
-      ${link?`<p class="sub"><a href="${esc(link)}" target="_blank" rel="noopener">${link.startsWith("figma:")?"в макете":esc(i.linkLabel||"открыть")}</a></p>`:""}
+      ${link?`<p class="sub"><a href="${esc(link)}" target="_blank" rel="noopener">${link.startsWith("figma:")?"открыть блок в Figma":esc(i.linkLabel||"открыть")}</a></p>`:""}
     </div>
     <span class="pill ${v.tone}">${esc(v.label)}</span>
   </li>`;
@@ -522,7 +522,7 @@ function renderProject(){
   const refs=b?refsHtml(b.refs||[]):"";
   const scrTitle=k=>(((b||{}).screens||[]).find(s=>s.key===k)||{}).title||k;
   const wl=all.map(i=>({i,v:view(i)})).filter(x=>x.v.wait).sort((a,c)=>ord(a.i)-ord(c.i));
-  const wait=`<section class="wait"><h2>Ждёт тебя ${wl.length?`<span class="count">${wl.length}</span>`:""}</h2>${wl.length?wl.map(({i,v})=>`<div class="wrow"><span class="wtag">${esc(tagOf(i))}</span><div class="wtext"><p>${esc(i.text)}</p><p class="why">${esc(scrTitle(screenOf(i)))} · ${esc(v.why)}${i.question?`: ${esc(i.question)}`:""}</p></div></div>`).join(""):`<p class="wait-empty">Сейчас от тебя ничего не нужно</p>`}</section>`;
+  const wait=`<section class="wait"><h2>Ждёт тебя ${wl.length?`<span class="count">${wl.length}</span>`:""}</h2>${wl.length?wl.map(({i,v})=>`<div class="wrow"><span class="wtag">${esc(tagOf(i))}</span><div class="wtext"><p>${esc(i.text)}</p><p class="why">${esc(scrTitle(screenOf(i)))} · ${esc(v.why)}${i.question?`: ${esc(i.question)}`:""}</p>${i.link?`<p class="why"><a href="${esc(toFigma(i.link))}" target="_blank" rel="noopener">${toFigma(i.link).startsWith("figma:")?"открыть блок в Figma":esc(i.linkLabel||"открыть")}</a></p>`:""}</div></div>`).join(""):`<p class="wait-empty">Сейчас от тебя ничего не нужно</p>`}</section>`;
   $("app").innerHTML=`<div class="top"><a class="brand" href="#">← Трекер · ${esc(P.title)}</a>${tabs}</div>
     <section class="intro">${intro}</section>
     ${conv?conveyorHtml(conv)+sources+refs:`${sources}${refs}${wait}<div style="display:flex;flex-direction:column;gap:64px">${screensHtml(b,all)}</div>`}
