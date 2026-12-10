@@ -91,6 +91,26 @@ a.brand:hover{border-color:var(--focus)}
 .meter i{width:14px;height:6px;border-radius:3px;background:var(--line-strong)}
 .meter i.ok{background:var(--ok)}
 .meter i.mid{background:var(--warn)}
+.tzq{display:flex;flex-direction:column;gap:16px;margin-top:-16px}
+.tzq-top h2{margin:0;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.tzq-top p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.tzq-grid{display:grid;gap:12px;align-items:start}
+.tzq-grid.two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+@media (max-width:640px){.tzq-grid.two{grid-template-columns:1fr}}
+.tzq-card{display:flex;flex-direction:column;gap:16px;padding:20px 24px;border-radius:20px;border:1px solid var(--line-strong);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 120px)}
+.tzq-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tzq-h h3{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.015em}
+.tzq-h a{font-size:13px;font-weight:700;white-space:nowrap}
+.tzq-n{font:700 12px/1 var(--font);color:var(--accent);margin-right:8px;vertical-align:3px}
+.tzq-block{display:flex;flex-direction:column;gap:8px}
+.tzq-src{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tzq-note{margin:0;font-size:13px;color:var(--warn)}
+.tzq-lines{margin:0;padding:0;list-style:none;counter-reset:q;display:flex;flex-direction:column}
+.tzq-lines li{counter-increment:q;display:grid;grid-template-columns:24px 1fr;column-gap:8px;padding:8px 0 8px 12px;border-left:2px solid var(--accent);font-size:16px;line-height:24px}
+.tzq-lines li+li{border-top:1px solid var(--line)}
+.tzq-lines li::before{content:counter(q);grid-row:1/span 2;font:700 12px/24px var(--font);color:var(--muted);font-variant-numeric:tabular-nums}
+.tzq-ref{grid-column:2;font:700 12px/18px var(--font);color:var(--accent)}
+.tzq-t{grid-column:2}
 .sintro{margin:0;max-width:68ch;color:var(--soft);white-space:pre-line}
 details.now summary{list-style:none;cursor:pointer;width:max-content;max-width:100%}
 details.now summary::-webkit-details-marker{display:none}
@@ -525,8 +545,21 @@ function renderProject(){
   const wait=`<section class="wait"><h2>Ждёт тебя ${wl.length?`<span class="count">${wl.length}</span>`:""}</h2>${wl.length?wl.map(({i,v})=>`<div class="wrow"><span class="wtag">${esc(tagOf(i))}</span><div class="wtext"><p>${esc(i.text)}</p><p class="why">${esc(scrTitle(screenOf(i)))} · ${esc(v.why)}${i.question?`: ${esc(i.question)}`:""}</p>${i.link?`<p class="why"><a href="${esc(toFigma(i.link))}" target="_blank" rel="noopener">${toFigma(i.link).startsWith("figma:")?"открыть блок в Figma":esc(i.linkLabel||"открыть")}</a></p>`:""}</div></div>`).join(""):`<p class="wait-empty">Сейчас от тебя ничего не нужно</p>`}</section>`;
   $("app").innerHTML=`<div class="top"><a class="brand" href="#">← Трекер · ${esc(P.title)}</a>${tabs}</div>
     <section class="intro">${intro}</section>
+    ${tzqHtml(b)}
     ${conv?conveyorHtml(conv)+sources+refs:`${sources}${refs}${wait}<div style="display:flex;flex-direction:column;gap:64px">${screensHtml(b,all)}</div>`}
     ${P.rules?`<details class="svc"><summary>Правила проекта</summary><div class="svc-body">${rulesHtml(P.rules)}</div></details>`:""}`;
+}
+/* «ТЗ дословно»: цитаты клиента по каждому экрану, сразу под заголовком раздела, чтобы рисовать по ним */
+function tzqHtml(b){
+  const scr=((b||{}).screens||[]).filter(s=>Array.isArray(s.tzq));
+  if(!scr.length) return "";
+  const block=q=>`<div class="tzq-block"><p class="tzq-src">${esc(q.doc)}${q.where?` · ${esc(q.where)}`:""}</p>${q.note?`<p class="tzq-note">${esc(q.note)}</p>`:""}
+    <ol class="tzq-lines">${q.lines.map(l=>`<li>${l.ref?`<span class="tzq-ref">${esc(l.ref)}</span>`:""}<span class="tzq-t">${esc(l.t)}</span></li>`).join("")}</ol></div>`;
+  const card=s=>{const fig=toFigma(s.figma);
+    return `<article class="tzq-card"><div class="tzq-h"><h3>${s.n?`<span class="tzq-n">${esc(s.n)}</span>`:""}${esc(s.title||s.key)}</h3>${fig?`<a href="${esc(fig)}" target="_blank" rel="noopener">макет</a>`:""}</div>
+      ${s.tzq.length?s.tzq.map(block).join(""):`<p class="tzq-note">В ТЗ про этот экран ничего нет, рисуем по проду и рефам</p>`}</article>`};
+  return `<section class="tzq"><div class="tzq-top"><h2>ТЗ дословно</h2><p>Что клиент просит на каждой странице, его словами без пересказа. Рисуем по этим строкам</p></div>
+    <div class="tzq-grid${scr.length>1?" two":""}">${scr.map(card).join("")}</div></section>`;
 }
 function screensHtml(b,all){
   b=b||{};
