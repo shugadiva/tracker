@@ -104,6 +104,8 @@ a.brand:hover{border-color:var(--focus)}
 .tzq-n{font:700 12px/1 var(--font);color:var(--accent);margin-right:8px;vertical-align:3px}
 .tzq-block{display:flex;flex-direction:column;gap:8px}
 .tzq-src{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tzq-open{margin-left:4px;padding:2px 10px;border-radius:100px;font-size:12px;line-height:18px;letter-spacing:0;text-transform:none;color:var(--accent);border-color:var(--line-strong)}
+.tzq-open:hover{border-color:var(--focus)}
 .tzq-note{margin:0;font-size:13px;color:var(--warn)}
 .tzq-lines{margin:0;padding:0;list-style:none;counter-reset:q;display:flex;flex-direction:column}
 .tzq-lines li{counter-increment:q;display:grid;grid-template-columns:24px 1fr;column-gap:8px;padding:8px 0 8px 12px;border-left:2px solid var(--accent);font-size:16px;line-height:24px}
@@ -549,11 +551,22 @@ function renderProject(){
     ${conv?conveyorHtml(conv)+sources+refs:`${sources}${refs}${wait}<div style="display:flex;flex-direction:column;gap:64px">${screensHtml(b,all)}</div>`}
     ${P.rules?`<details class="svc"><summary>Правила проекта</summary><div class="svc-body">${rulesHtml(P.rules)}</div></details>`:""}`;
 }
+/* исходники ТЗ: docx клиента, переведённые в html, лежат зашифрованными в enc (src/tz) */
+const TZDOC={"Структура страниц":"tz/structure.html","Модуль акций":"tz/promo.html"};
+async function openTz(path,find){
+  const w=window.open("","_blank"); if(!w) return;
+  try{
+    const html=new TextDecoder().decode(await raw(path));
+    const u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+    const frag=find?"#:~:text="+encodeURIComponent(find.trim().slice(0,60).replace(/[-,&]/g,c=>encodeURIComponent(c))):"";
+    w.location=u+frag;
+  }catch(e){w.document.body.textContent="Не открылось: "+e.message}
+}
 /* «ТЗ дословно»: цитаты клиента по каждому экрану, сразу под заголовком раздела, чтобы рисовать по ним */
 function tzqHtml(b){
   const scr=((b||{}).screens||[]).filter(s=>Array.isArray(s.tzq));
   if(!scr.length) return "";
-  const block=q=>`<div class="tzq-block"><p class="tzq-src">${esc(q.doc)}${q.where?` · ${esc(q.where)}`:""}</p>${q.note?`<p class="tzq-note">${esc(q.note)}</p>`:""}
+  const block=q=>`<div class="tzq-block"><p class="tzq-src">${esc(q.doc)}${q.where?` · ${esc(q.where)}`:""}${TZDOC[q.doc]?` · <button class="tzq-open" data-tzdoc="${esc(TZDOC[q.doc])}" data-tzfind="${esc((q.lines[0]||{}).t||"")}">открыть источник</button>`:""}</p>${q.note?`<p class="tzq-note">${esc(q.note)}</p>`:""}
     <ol class="tzq-lines">${q.lines.map(l=>`<li>${l.ref?`<span class="tzq-ref">${esc(l.ref)}</span>`:""}<span class="tzq-t">${esc(l.t)}</span></li>`).join("")}</ol></div>`;
   const card=s=>{const fig=toFigma(s.figma);
     return `<article class="tzq-card"><div class="tzq-h"><h3>${s.n?`<span class="tzq-n">${esc(s.n)}</span>`:""}${esc(s.title||s.key)}</h3>${fig?`<a href="${esc(fig)}" target="_blank" rel="noopener">макет</a>`:""}</div>
@@ -613,6 +626,7 @@ async function route(){
   }catch(e){$("app").innerHTML=`<p class="msg">Не загрузилось: ${esc(e.message)}. <a href="#">К проектам</a></p>`}
 }
 document.addEventListener("click",e=>{
+  const td=e.target.closest("[data-tzdoc]"); if(td){openTz(td.dataset.tzdoc,td.dataset.tzfind);return}
   const st=e.target.closest("[data-sctab]"); if(st){const [id]=st.dataset.sctab.split(":");
     document.querySelectorAll(`[data-sctab^="${id}:"]`).forEach(b=>b.setAttribute("aria-selected",b===st));
     document.querySelectorAll(`[data-pane^="${id}:"]`).forEach(p=>p.classList.toggle("on",p.dataset.pane===st.dataset.sctab));return}
